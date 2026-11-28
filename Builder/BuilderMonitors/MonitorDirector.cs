@@ -17,6 +17,9 @@ namespace Builder.BuilderMonitors
 
         public Monitor BuildMonitor(string model)
         {
+            if (builder == null)
+                throw new InvalidOperationException("Спочатку задайте будівельника через SetBuilder.");
+
             builder.CreateNewMonitor(model);
             builder.BuildPanel();
             builder.BuildStand();

@@ -1,76 +1,57 @@
-using Builder.BuilderMonitors;
-using System.Threading;
+﻿using Builder.BuilderMonitors;
 
 namespace Builder
 {
     public partial class Form1 : Form
     {
         private readonly MonitorDirector director = new MonitorDirector();
-        private Monitor lastMonitor;
-        private List<Monitor> monitors = new List<Monitor>();
+        private readonly List<Monitor> clones = new List<Monitor>();
+        private Monitor? lastMonitor;
+
         public Form1()
         {
             InitializeComponent();
         }
+
         private void ShowMonitor(Monitor monitor, bool isClone = false)
         {
             lastMonitor = monitor;
-            var header = isClone ? "���� ��Ͳ����\r\n" : "";
+            var header = isClone ? "КЛОН МОНІТОРА" + Environment.NewLine : "";
             textBox1.Text = header + monitor.ShowInfo();
         }
 
-        private void button1_Click(object sender, EventArgs e)
+        /// <summary>Директор збирає монітор заданим будівельником.</summary>
+        private void BuildWith(MonitorBuilder builder, string model)
         {
-            var builder = new GamingMonitorBuilder();
             director.SetBuilder(builder);
-            var monitor = director.BuildMonitor("Gaming 27\" QHD 165Hz");
-            ShowMonitor(monitor);
+            ShowMonitor(director.BuildMonitor(model));
         }
 
-        private void button2_Click(object sender, EventArgs e)
-        {
-            var builder = new OfficeMonitorBuilder();
-            director.SetBuilder(builder);
-            var monitor = director.BuildMonitor("Office 24\"");
-            ShowMonitor(monitor);
-        }
+        private void button1_Click(object sender, EventArgs e) =>
+            BuildWith(new GamingMonitorBuilder(), "Gaming 27\" QHD 165Hz");
 
-        private void button3_Click(object sender, EventArgs e)
-        {
-            var builder = new DesignerMonitorBuilder();
-            director.SetBuilder(builder);
-            var monitor = director.BuildMonitor("Designer 32\" 4K");
-            ShowMonitor(monitor);
-        }
+        private void button2_Click(object sender, EventArgs e) =>
+            BuildWith(new OfficeMonitorBuilder(), "Office 24\"");
 
-        private void Form1_Load(object sender, EventArgs e)
-        {
+        private void button3_Click(object sender, EventArgs e) =>
+            BuildWith(new DesignerMonitorBuilder(), "Designer 32\" 4K");
 
-        }
-
+        // Clone — прототип: глибока копія останнього монітора.
         private void button4_Click(object sender, EventArgs e)
         {
             if (lastMonitor == null)
             {
-                MessageBox.Show("�������� ������� ������� �� ��������� ������ � �����������.");
+                MessageBox.Show(this, "Спочатку створіть монітор за допомогою одного з будівельників.", "Clone",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
 
             var clone = lastMonitor.Clone();
-            monitors.Add(clone);
+            clones.Add(clone);
             ShowMonitor(clone, isClone: true);
-            textBox2.Clear();
-            foreach (var monitor in monitors)
-            {
-                textBox2.AppendText("\r\n-----\r\n");
-                textBox2.AppendText(monitor.Model);
-                textBox2.AppendText("\r\n-----\r\n");
-            }
-        }
 
-        private void button5_Click(object sender, EventArgs e)
-        {
-
+            // Нумерований список клонів замість рядків між подвійними розділювачами.
+            textBox2.Lines = clones.Select((m, i) => $"{i + 1}. {m.Model}").ToArray();
         }
     }
 }
