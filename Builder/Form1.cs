@@ -11,6 +11,7 @@ namespace Builder
         public Form1()
         {
             InitializeComponent();
+            UiTheme.Theme.Apply(this);
         }
 
         private void ShowMonitor(Monitor monitor, bool isClone = false)

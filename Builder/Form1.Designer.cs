@@ -105,7 +105,7 @@
             Controls.Add(button1);
             Controls.Add(textBox1);
             Name = "Form1";
-            Text = "Form1";
+            Text = "Збирання моніторів";
             ResumeLayout(false);
             PerformLayout();
         }
